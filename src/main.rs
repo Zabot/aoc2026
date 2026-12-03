@@ -5,10 +5,12 @@ use std::path::PathBuf;
 use clap::{Parser, Subcommand};
 
 mod day1;
+mod day2;
 
 #[derive(Subcommand)]
 enum Day {
     Day1,
+    Day2,
 }
 
 #[derive(Parser)]
@@ -33,5 +35,9 @@ fn main() {
 
     match args.day {
         Day::Day1 => println!("{:?}", day1::day1(lines)),
+        Day::Day2 => {
+            println!("{:?}", day2::part1(input.trim()));
+            println!("{:?}", day2::part2(input.trim()));
+        }
     }
 }
