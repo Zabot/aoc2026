@@ -1,4 +1,4 @@
-use std::collections::HashSet;
+use std::{collections::HashSet, iter};
 
 pub fn part1(program: &str) -> usize {
     // Skip the very first waypoint so its as we just finished a step there
@@ -13,35 +13,28 @@ pub fn part1(program: &str) -> usize {
 }
 
 fn distance(from: usize, to: usize) -> usize {
-    let d = (to + 6 - from) % 6;
-    if d == 0 {
-        6
-    } else {
-        d
-    }
+    (to + 6 - from - 1) % 6 + 1
 }
 
 pub fn part2(program: &str) -> usize {
-    let order = "roygbv";
-    let mut uniq: HashSet<usize> = program.chars().filter_map(|w| order.find(w)).collect();
+    let order = "oygbvr";
+    let program: Vec<_> = iter::once('r')
+        .chain(program.chars())
+        .filter_map(|w| order.find(w))
+        .collect();
 
-    // Dupes can be skipped, they will always be 6
-    let mut count = (program.len() - uniq.len()) * 6;
+    // Repeated values will always add 6 to the length
+    let uniq: HashSet<_> = program.iter().collect();
+    let dupes = (program.len() - uniq.len()) * 6;
 
-    let mut current = 0;
-    while !uniq.is_empty() {
-        let w = uniq
-            .iter()
-            .copied()
-            .max_by_key(|w| distance(current, *w))
-            .expect("uniq not empty");
+    // The optimal path is to visit every waypoint in reverse order, starting with r
+    let waypoints: Vec<_> = (0..6).rev().filter(|w| uniq.contains(w)).collect();
 
-        uniq.remove(&w);
-        count += distance(current, w);
-        current = w;
-    }
-
-    count
+    waypoints
+        .windows(2)
+        .map(|w| distance(w[0], w[1]))
+        .sum::<usize>()
+        + dupes
 }
 
 #[cfg(test)]
@@ -73,6 +66,13 @@ mod test {
         assert_eq!(distance(3, 3), 6);
         assert_eq!(distance(3, 4), 1);
         assert_eq!(distance(3, 5), 2);
+
+        assert_eq!(distance(5, 0), 1);
+        assert_eq!(distance(5, 1), 2);
+        assert_eq!(distance(5, 2), 3);
+        assert_eq!(distance(5, 3), 4);
+        assert_eq!(distance(5, 4), 5);
+        assert_eq!(distance(5, 5), 6);
     }
 
     #[test]
