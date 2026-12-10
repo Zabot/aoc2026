@@ -6,6 +6,7 @@ use clap::{Parser, Subcommand};
 
 mod day1;
 mod day2;
+mod day5;
 
 #[derive(Subcommand)]
 enum Day {
