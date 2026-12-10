@@ -6,12 +6,14 @@ use clap::{Parser, Subcommand};
 
 mod day1;
 mod day2;
+mod day4;
 mod day5;
 
 #[derive(Subcommand)]
 enum Day {
     Day1,
     Day2,
+    Day4,
 }
 
 #[derive(Parser)]
@@ -39,6 +41,10 @@ fn main() {
         Day::Day2 => {
             println!("{:?}", day2::part1(input.trim()));
             println!("{:?}", day2::part2(input.trim()));
+        }
+        Day::Day4 => {
+            println!("{:?}", day4::part1(lines.clone()));
+            println!("{:?}", day4::part2(lines));
         }
     }
 }
